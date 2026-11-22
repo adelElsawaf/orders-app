@@ -10,9 +10,8 @@ import {
 } from 'typeorm';
 
 import { OrderItem } from '../order-item/order-item.entity';
-import { User } from 'src/user/user.entity';
+import { User } from '../user/user.entity';
 import { OrderStatus } from './enums/order-status.enum';
-
 
 @Entity('orders')
 export class Order {

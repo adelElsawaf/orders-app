@@ -7,7 +7,7 @@ import { RedisModule } from './common/redis/redis.module';
 import { ProductModule } from './product/product.module';
 import { RateLimiterModule } from './common/rate-limiter/rate-limiter.module';
 import { UserModule } from './user/user.module';
-import { OrdersModule } from './order/orders.module';
+import { OrderModule } from './order/order.module';
 import { OrderItemModule } from './order-item/order-item.module';
 
 @Module({
@@ -33,7 +33,7 @@ import { OrderItemModule } from './order-item/order-item.module';
     ProductModule,
     RateLimiterModule,
     UserModule,
-    OrdersModule,
+    OrderModule,
     OrderItemModule
   ],
   controllers: [AppController],
