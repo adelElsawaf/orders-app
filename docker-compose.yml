@@ -20,6 +20,17 @@ services:
     volumes:
       - redis_data:/data
 
+  mongodb:
+    image: mongo:8
+    container_name: orders-mongodb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: mongo_password
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
 volumes:
   postgres_data:
   redis_data:
+  mongodb_data:

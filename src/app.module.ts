@@ -9,6 +9,7 @@ import { RateLimiterModule } from './common/rate-limiter/rate-limiter.module';
 import { UserModule } from './user/user.module';
 import { OrderModule } from './order/order.module';
 import { OrderItemModule } from './order-item/order-item.module';
+import { MongooseModule } from '@nestjs/mongoose';
 
 @Module({
   imports: [
@@ -27,6 +28,12 @@ import { OrderItemModule } from './order-item/order-item.module';
         database: configService.get<string>('POSTGRES_DB'),
         autoLoadEntities: true,
         synchronize: true,
+      }),
+    }),
+    MongooseModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        uri: configService.getOrThrow<string>('MONGODB_URI'),
       }),
     }),
     RedisModule,

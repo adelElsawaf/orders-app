@@ -14,13 +14,17 @@ import { CreateProductRequestDto } from './dtos/requests/create-product.request.
 import { CreateProductResponseDto } from './dtos/responses/create-product.response.dto';
 import { UpdateProductRequestDto } from './dtos/requests/update-product.request.dto';
 import { UpdateProductResponseDto } from './dtos/responses/update-product.response.dto';
+import { ActivityLogService } from './activity-log/activity-log.service';
+import { ProductActivityAction } from './activity-log/enums/product-activity-action.enum';
 
 @Injectable()
 export class ProductService {
   constructor(
     private readonly productDbRepository: ProductDbRepository,
     private readonly productCacheRepository: ProductCacheRepository,
-  ) {}
+    private readonly activityLogService: ActivityLogService,
+
+  ) { }
 
   private async getProductFromDB(
     productId: number,
@@ -43,31 +47,37 @@ export class ProductService {
       product = await this.getProductFromDB(productId);
       await this.productCacheRepository.setProduct(product);
     }
-
     return ProductMapper.toGetByIdResponse(product);
   }
 
   async createProduct(
     createProductRequestDto: CreateProductRequestDto,
   ): Promise<CreateProductResponseDto> {
-    const product = this.productDbRepository.save(createProductRequestDto);
-
-    return ProductMapper.toCreateResponse(await product);
+    const product = await this.productDbRepository.save(createProductRequestDto);
+    return ProductMapper.toCreateResponse(product);
   }
 
-  async updateProduct(
-    productId: number,
-    updateProductRequestDto: UpdateProductRequestDto,
-  ): Promise<UpdateProductResponseDto> {
-    const product = await this.getProductFromDB(productId);
 
-    const updatedProduct = await this.productDbRepository.save({
-      ...product,
-      ...updateProductRequestDto,
-    });
+ 
+async updateProduct(
+  productId: number,
+  updateProductRequestDto: UpdateProductRequestDto,
+): Promise<UpdateProductResponseDto> {
+  const product = await this.getProductFromDB(productId);
 
-    await this.productCacheRepository.deleteProductById(productId);
+  const updatedProduct = await this.productDbRepository.save({
+    ...product,
+    ...updateProductRequestDto,
+  });
 
-    return ProductMapper.toUpdateResponse(updatedProduct);
-  }
+  await this.productCacheRepository.deleteProductById(productId);
+
+  await this.activityLogService.create(
+    ProductMapper.toUpdateActivityLog(product, updatedProduct),
+  );
+
+  return ProductMapper.toUpdateResponse(updatedProduct);
+}
+
+
 }
