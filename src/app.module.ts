@@ -6,6 +6,10 @@ import { AppService } from './app.service';
 import { RedisModule } from './common/redis/redis.module';
 import { ProductModule } from './product/product.module';
 import { RateLimiterModule } from './common/rate-limiter/rate-limiter.module';
+import { UserModule } from './user/user.module';
+import { OrderModule } from './order/order.module';
+import { OrderItemModule } from './order-item/order-item.module';
+import { MongooseModule } from '@nestjs/mongoose';
 
 @Module({
   imports: [
@@ -26,9 +30,18 @@ import { RateLimiterModule } from './common/rate-limiter/rate-limiter.module';
         synchronize: true,
       }),
     }),
+    MongooseModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        uri: configService.getOrThrow<string>('MONGODB_URI'),
+      }),
+    }),
     RedisModule,
     ProductModule,
-    RateLimiterModule
+    RateLimiterModule,
+    UserModule,
+    OrderModule,
+    OrderItemModule
   ],
   controllers: [AppController],
   providers: [AppService],
