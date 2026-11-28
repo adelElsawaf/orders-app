@@ -36,7 +36,6 @@ export class ProductMapper {
     };
   }
 
-
   static toUpdateActivityLog(
     before: Product,
     after: Product,
@@ -56,6 +55,4 @@ export class ProductMapper {
       },
     };
   }
-  
-
 }

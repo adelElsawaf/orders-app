@@ -1,4 +1,12 @@
-import { Controller, Get, Param ,Post, Body, Patch,UseGuards} from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  Post,
+  Body,
+  Patch,
+  UseGuards,
+} from '@nestjs/common';
 import { ProductService } from './product.service';
 import { GetProductByIdResponseDto } from './dtos/responses/get-product-by-id.response.dto';
 import { GetProductByIdRequestDto } from './dtos/requests/get-product-by-id.request.dto';
@@ -33,7 +41,7 @@ export class ProductController {
   @Patch(':productId')
   async updateProduct(
     @Param('productId')
-     productId: number,
+    productId: number,
     @Body() updateProductRequestDto: UpdateProductRequestDto,
   ): Promise<GetProductByIdResponseDto> {
     return this.productService.updateProduct(

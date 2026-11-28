@@ -1,11 +1,9 @@
-
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Schema as MongooseSchema } from 'mongoose';
 
 import { ProductActivityAction } from '../enums/product-activity-action.enum';
 
-export type ProductActivityLogDocument =
-  HydratedDocument<ProductActivityLog>;
+export type ProductActivityLogDocument = HydratedDocument<ProductActivityLog>;
 
 @Schema({
   collection: 'product_activity_logs',

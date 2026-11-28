@@ -1,5 +1,3 @@
-import { ProductResponseDto } from "./product-response.dto";
+import { ProductResponseDto } from './product-response.dto';
 
-export class UpdateProductResponseDto extends ProductResponseDto{
-
-}
+export class UpdateProductResponseDto extends ProductResponseDto {}

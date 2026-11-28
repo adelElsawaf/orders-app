@@ -1,4 +1,4 @@
 export class PaginationMetaResponse {
-    hasNextPage: boolean;
-    nextCursor: string | null;
-  }
+  hasNextPage: boolean;
+  nextCursor: string | null;
+}

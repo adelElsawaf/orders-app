@@ -1,5 +1,11 @@
-import { IsEnum, IsNotEmpty, IsNumber, IsString ,IsBoolean} from "class-validator";
-import { PublishingStatus } from "../../enums/publishing-status-enum";
+import {
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsString,
+  IsBoolean,
+} from 'class-validator';
+import { PublishingStatus } from '../../enums/publishing-status-enum';
 
 export class CreateProductRequestDto {
   @IsString()

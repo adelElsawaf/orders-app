@@ -1,4 +1,3 @@
-
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import Redis from 'ioredis';
@@ -30,14 +29,14 @@ export class RateLimiterService {
       );
     }
 
-    const result = await this.redis.eval(
+    const result = (await this.redis.eval(
       SLIDING_WINDOW_SCRIPT,
       1,
       key,
       windowMs,
       limit,
       randomUUID(),
-    ) as [number, number, number];
+    )) as [number, number, number];
 
     const [allowed, remaining, retryAfter] = result;
 

@@ -1,4 +1,3 @@
-
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 
@@ -6,7 +5,7 @@ import { ActivityLogService } from './activity-log.service';
 
 import {
   ProductActivityLog,
-  ProductActivityLogSchema
+  ProductActivityLogSchema,
 } from './schemas/product-activity-log.schema';
 
 @Module({
