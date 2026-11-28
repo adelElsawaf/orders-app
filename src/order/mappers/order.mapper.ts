@@ -1,4 +1,3 @@
-
 import { Order } from '../order.entity';
 import { GetUserOrdersResponseDto } from '../dtos/responses/get-user-orders.response.dto';
 import { OrderResponse } from '../dtos/responses/order.response.dto';
@@ -19,13 +18,14 @@ export class OrderMapper {
   static toResponses(orders: Order[]): OrderResponse[] {
     return orders.map((order) => this.toOrderResponse(order));
   }
- 
+
   static toGetUserOrdersResponse(
     orders: Order[],
     pagination: PaginationMetaResponse,
   ): GetUserOrdersResponseDto {
     return {
       data: this.toResponses(orders),
-      paginationMeta:pagination
+      paginationMeta: pagination,
     };
-  }}
+  }
+}

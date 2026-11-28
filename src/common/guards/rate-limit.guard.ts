@@ -1,9 +1,4 @@
-
-import {
-  CanActivate,
-  ExecutionContext,
-  Injectable,
-} from '@nestjs/common';
+import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Request, Response } from 'express';
 
@@ -45,9 +40,7 @@ export class RateLimitGuard implements CanActivate {
 
       response.setHeader('Retry-After', retryAfter);
 
-      throw new RateLimitExceededException(
-          retryAfter
-      );
+      throw new RateLimitExceededException(retryAfter);
     }
 
     return true;
@@ -56,10 +49,10 @@ export class RateLimitGuard implements CanActivate {
   private getRateLimitOptions(
     context: ExecutionContext,
   ): RateLimitOptions | undefined {
-    return this.reflector.getAllAndOverride<RateLimitOptions>(
-      RATE_LIMIT_KEY,
-      [context.getHandler(), context.getClass()],
-    );
+    return this.reflector.getAllAndOverride<RateLimitOptions>(RATE_LIMIT_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
   }
 
   private getIdentifier(request: Request): string {

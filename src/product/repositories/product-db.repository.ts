@@ -17,9 +17,7 @@ export class ProductDbRepository {
     });
   }
 
-  async save(
-    createProductData: Partial<Product>,
-  ): Promise<Product> {
+  async save(createProductData: Partial<Product>): Promise<Product> {
     const product = this.repository.create(createProductData);
     return this.repository.save(product);
   }

@@ -3,5 +3,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { OrderItem } from './order-item.entity';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([OrderItem])],
-  })export class OrderItemModule {}
+  imports: [TypeOrmModule.forFeature([OrderItem])],
+})
+export class OrderItemModule {}
