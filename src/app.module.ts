@@ -41,7 +41,7 @@ import { MongooseModule } from '@nestjs/mongoose';
     RateLimiterModule,
     UserModule,
     OrderModule,
-    OrderItemModule
+    OrderItemModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -7,9 +7,9 @@ import { OrderService } from './order.service';
 import { OrdersRepository } from './order.repository';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([Order])],
-    controllers: [OrdersController],
-    providers: [OrderService, OrdersRepository],
-    exports: [OrderService],
+  imports: [TypeOrmModule.forFeature([Order])],
+  controllers: [OrdersController],
+  providers: [OrderService, OrdersRepository],
+  exports: [OrderService],
 })
 export class OrderModule {}
