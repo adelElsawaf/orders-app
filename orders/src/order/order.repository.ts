@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DeepPartial, Repository } from 'typeorm';
 
 import { Order } from './order.entity';
 
@@ -10,6 +10,11 @@ export class OrdersRepository {
     @InjectRepository(Order)
     private readonly repository: Repository<Order>,
   ) {}
+
+  async save(createOrderData: DeepPartial<Order>): Promise<Order> {
+    const order = this.repository.create(createOrderData);
+    return this.repository.save(order);
+  }
 
   async findUserOrders(
     userId: string,
