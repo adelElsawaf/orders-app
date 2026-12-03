@@ -1,3 +1,6 @@
+# Keeps the existing database volumes (orders-app_*) regardless of folder name
+name: orders-app
+
 services:
   postgres:
     image: postgres:16-alpine
