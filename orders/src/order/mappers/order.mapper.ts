@@ -5,6 +5,7 @@ import { OrderItemResponse } from '../dtos/responses/order-item.response.dto';
 import { GetUserOrdersResponseDto } from '../dtos/responses/get-user-orders.response.dto';
 import { OrderResponse } from '../dtos/responses/order.response.dto';
 import { PaginationMetaResponse } from '../dtos/pagination-meta.dto';
+import { OrderCreatedEvent } from '../interfaces/order-created-event.interface';
 
 export class OrderMapper {
   static toOrderResponse(order: Order): OrderResponse {
@@ -35,6 +36,19 @@ export class OrderMapper {
     return {
       ...this.toOrderResponse(order),
       items: order.items.map((item) => this.toOrderItemResponse(item)),
+    };
+  }
+
+  static toOrderCreatedEvent(order: Order): OrderCreatedEvent {
+    return {
+      orderId: order.id,
+      userId: order.userId,
+      totalAmount: order.totalAmount,
+      items: order.items.map(({ productId, quantity, unitPrice }) => ({
+        productId,
+        quantity,
+        unitPrice,
+      })),
     };
   }
 

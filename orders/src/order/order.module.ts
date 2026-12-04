@@ -4,14 +4,15 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ProductModule } from '../product/product.module';
 import { UserModule } from '../user/user.module';
 import { Order } from './order.entity';
-import { OrdersController } from './order.controller';
+import { OrderController } from './order.controller';
 import { OrderService } from './order.service';
-import { OrdersRepository } from './order.repository';
+import { OrderRepository } from './order.repository';
+import { KafkaOrderPublisher } from './publishers/kafka/kafka-order.publisher';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Order]), ProductModule, UserModule],
-  controllers: [OrdersController],
-  providers: [OrderService, OrdersRepository],
+  controllers: [OrderController],
+  providers: [OrderService, OrderRepository, KafkaOrderPublisher],
   exports: [OrderService],
 })
 export class OrderModule {}

@@ -1,12 +1,7 @@
 import { Type } from 'class-transformer';
-import {
-  IsInt,
-  IsOptional,
-  IsString,
-  Max,
-  Min,
-  Matches,
-} from 'class-validator';
+import { IsInt, IsOptional, Max, Min } from 'class-validator';
+
+import { IsId } from '../../../common/decorators/is-id.decorator';
 
 export class GetUserOrdersRequestDto {
   @IsOptional()
@@ -17,7 +12,7 @@ export class GetUserOrdersRequestDto {
   limit: number = 20;
 
   @IsOptional()
-  @IsString()
-  @Matches(/^[1-9]\d*$/)
-  cursor?: string;
+  @Type(() => Number)
+  @IsId()
+  cursor?: number;
 }

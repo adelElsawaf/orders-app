@@ -1,17 +1,11 @@
 import { Type } from 'class-transformer';
-import {
-  ArrayNotEmpty,
-  IsArray,
-  IsInt,
-  Min,
-  ValidateNested,
-} from 'class-validator';
+import { ArrayNotEmpty, IsArray, ValidateNested } from 'class-validator';
 
+import { IsId } from '../../../common/decorators/is-id.decorator';
 import { CreateOrderItemRequestDto } from './create-order-item.request.dto';
 
 export class CreateOrderRequestDto {
-  @IsInt()
-  @Min(1)
+  @IsId()
   userId: number;
 
   @IsArray()

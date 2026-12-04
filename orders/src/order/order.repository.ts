@@ -5,7 +5,7 @@ import { DeepPartial, Repository } from 'typeorm';
 import { Order } from './order.entity';
 
 @Injectable()
-export class OrdersRepository {
+export class OrderRepository {
   constructor(
     @InjectRepository(Order)
     private readonly repository: Repository<Order>,
@@ -17,9 +17,9 @@ export class OrdersRepository {
   }
 
   async findUserOrders(
-    userId: string,
+    userId: number,
     limit: number,
-    cursor?: string,
+    cursor?: number,
   ): Promise<Order[]> {
     const queryBuilder = this.repository
       .createQueryBuilder('order')

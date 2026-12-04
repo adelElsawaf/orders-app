@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
 
-import { UsersRepository } from './user.repository';
+import { UserRepository } from './user.repository';
 import { UserNotFoundException } from './exceptions/user-not-found-exception';
 
 @Injectable()
 export class UserService {
-  constructor(private readonly usersRepository: UsersRepository) {}
+  constructor(private readonly userRepository: UserRepository) {}
 
   async ensureUserExists(userId: number): Promise<void> {
-    if (!(await this.usersRepository.existsById(userId))) {
+    if (!(await this.userRepository.existsById(userId))) {
       throw new UserNotFoundException(userId);
     }
   }

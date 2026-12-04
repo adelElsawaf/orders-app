@@ -1,15 +1,19 @@
 import { Injectable } from '@nestjs/common';
 
-import { OrdersRepository } from './order.repository';
+import { OrderRepository } from './order.repository';
+import { KafkaOrderPublisher } from './publishers/kafka/kafka-order.publisher';
 import { OrderMapper } from './mappers/order.mapper';
 import { PaginationMetaResponse } from './dtos/pagination-meta.dto';
+import { MAX_PRODUCT_QUANTITY } from './constants/order.constants';
+import { ProductQuantityExceededException } from './exceptions/product-quantity-exceeded-exception';
+import { NewOrderItem } from './interfaces/new-order-item.interface';
 
 import { GetUserOrdersRequestDto } from './dtos/requests/get-user-orders.request.dto';
 import { CreateOrderRequestDto } from './dtos/requests/create-order.request.dto';
 import { CreateOrderItemRequestDto } from './dtos/requests/create-order-item.request.dto';
 import { CreateOrderResponseDto } from './dtos/responses/create-order.response.dto';
+import { GetUserOrdersResponseDto } from './dtos/responses/get-user-orders.response.dto';
 
-import { OrderItem } from '../order-item/order-item.entity';
 import { Product } from '../product/product.entity';
 import { ProductService } from '../product/product.service';
 import { UserService } from '../user/user.service';
@@ -17,9 +21,10 @@ import { UserService } from '../user/user.service';
 @Injectable()
 export class OrderService {
   constructor(
-    private readonly ordersRepository: OrdersRepository,
+    private readonly orderRepository: OrderRepository,
     private readonly productService: ProductService,
     private readonly userService: UserService,
+    private readonly orderPublisher: KafkaOrderPublisher,
   ) {}
 
   async createOrder(
@@ -30,25 +35,57 @@ export class OrderService {
     await this.userService.ensureUserExists(userId);
 
     const quantities = this.mergeQuantities(createOrderRequestDto.items);
-    const products = await this.productService.getActiveProducts([
+    this.ensureQuantitiesWithinLimit(quantities);
+
+    const products = await this.productService.getActiveProductsOrThrow([
       ...quantities.keys(),
     ]);
 
     const items = this.buildOrderItems(products, quantities);
 
-    const order = await this.ordersRepository.save({
+    const order = await this.orderRepository.save({
       userId,
       totalAmount: this.calculateTotalAmount(items),
       items,
     });
 
+    this.orderPublisher.publishOrderCreated(
+      OrderMapper.toOrderCreatedEvent(order),
+    );
+
     return OrderMapper.toCreateResponse(order);
+  }
+
+  async getUserOrders(
+    userId: number,
+    request: GetUserOrdersRequestDto,
+  ): Promise<GetUserOrdersResponseDto> {
+    const { limit = 20, cursor } = request;
+
+    const orders = await this.orderRepository.findUserOrders(
+      userId,
+      limit,
+      cursor,
+    );
+
+    const hasNextPage = orders.length > limit;
+    const data = orders.slice(0, limit);
+
+    const meta: PaginationMetaResponse = {
+      hasNextPage,
+      nextCursor:
+        hasNextPage && data.length > 0
+          ? String(data[data.length - 1].id)
+          : null,
+    };
+
+    return OrderMapper.toGetUserOrdersResponse(data, meta);
   }
 
   private buildOrderItems(
     products: Product[],
     quantities: Map<number, number>,
-  ): Pick<OrderItem, 'productId' | 'quantity' | 'unitPrice'>[] {
+  ): NewOrderItem[] {
     return products.map((product) => ({
       productId: product.id,
       quantity: quantities.get(product.id)!,
@@ -56,9 +93,7 @@ export class OrderService {
     }));
   }
 
-  private calculateTotalAmount(
-    items: Pick<OrderItem, 'quantity' | 'unitPrice'>[],
-  ): string {
+  private calculateTotalAmount(items: NewOrderItem[]): string {
     const totalCents = items.reduce(
       (total, item) =>
         total + Math.round(Number(item.unitPrice) * 100) * item.quantity,
@@ -80,26 +115,14 @@ export class OrderService {
     return quantities;
   }
 
-  async getUserOrders(userId: string, request: GetUserOrdersRequestDto) {
-    const { limit = 20, cursor } = request;
-
-    const orders = await this.ordersRepository.findUserOrders(
-      userId,
-      limit,
-      cursor,
-    );
-
-    const hasNextPage = orders.length > limit;
-    const data = orders.slice(0, limit);
-
-    const meta: PaginationMetaResponse = {
-      hasNextPage,
-      nextCursor:
-        hasNextPage && data.length > 0
-          ? String(data[data.length - 1].id)
-          : null,
-    };
-
-    return OrderMapper.toGetUserOrdersResponse(data, meta);
+  private ensureQuantitiesWithinLimit(quantities: Map<number, number>): void {
+    for (const [productId, quantity] of quantities) {
+      if (quantity > MAX_PRODUCT_QUANTITY) {
+        throw new ProductQuantityExceededException(
+          productId,
+          MAX_PRODUCT_QUANTITY,
+        );
+      }
+    }
   }
 }

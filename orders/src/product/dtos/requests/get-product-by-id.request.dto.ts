@@ -1,9 +1,9 @@
 import { Type } from 'class-transformer';
-import { IsInt, Min } from 'class-validator';
+
+import { IsId } from '../../../common/decorators/is-id.decorator';
 
 export class GetProductByIdRequestDto {
   @Type(() => Number)
-  @IsInt()
-  @Min(1)
+  @IsId()
   productId: number;
 }

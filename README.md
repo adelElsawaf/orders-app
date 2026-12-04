@@ -17,4 +17,6 @@ npm run docker:up
 npm run start:dev
 ```
 
-Orders also needs a `.env` file: copy `orders/.env.example` to `orders/.env` first.
+Orders and notification also need a `.env` file: copy `.env.example` to `.env` in each folder first.
+
+The orders `docker-compose.yml` also runs Kafka on `localhost:9092` and Kafka UI on http://localhost:8080. Start it before notification, which reads order events from it.

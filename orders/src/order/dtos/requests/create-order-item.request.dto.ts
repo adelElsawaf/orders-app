@@ -1,12 +1,14 @@
 import { IsInt, Max, Min } from 'class-validator';
 
+import { IsId } from '../../../common/decorators/is-id.decorator';
+import { MAX_PRODUCT_QUANTITY } from '../../constants/order.constants';
+
 export class CreateOrderItemRequestDto {
-  @IsInt()
-  @Min(1)
+  @IsId()
   productId: number;
 
   @IsInt()
   @Min(1)
-  @Max(1000)
+  @Max(MAX_PRODUCT_QUANTITY)
   quantity: number;
 }

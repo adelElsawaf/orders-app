@@ -4,6 +4,7 @@ import {
   IsNumber,
   IsString,
   IsBoolean,
+  Min,
 } from 'class-validator';
 import { PublishingStatus } from '../../enums/publishing-status-enum';
 
@@ -17,6 +18,7 @@ export class CreateProductRequestDto {
   description: string;
 
   @IsNumber()
+  @Min(0)
   @IsNotEmpty()
   price: number;
 

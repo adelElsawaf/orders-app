@@ -45,7 +45,7 @@ export class ProductService {
     return ProductMapper.toGetByIdResponse(product);
   }
 
-  async getActiveProducts(productIds: number[]): Promise<Product[]> {
+  async getActiveProductsOrThrow(productIds: number[]): Promise<Product[]> {
     const products = await this.productDbRepository.findByIds(productIds);
     const productsById = new Map(
       products.map((product) => [product.id, product]),
@@ -81,10 +81,11 @@ export class ProductService {
   ): Promise<UpdateProductResponseDto> {
     const product = await this.getProductFromDB(productId);
 
-    const updatedProduct = await this.productDbRepository.save({
-      ...product,
+    await this.productDbRepository.save({
       ...updateProductRequestDto,
+      id: productId,
     });
+    const updatedProduct = await this.getProductFromDB(productId);
 
     await this.productCacheRepository.deleteProductById(productId);
 
