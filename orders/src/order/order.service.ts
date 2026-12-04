@@ -1,11 +1,13 @@
 import { Injectable } from '@nestjs/common';
+import { DataSource } from 'typeorm';
 
 import { OrderRepository } from './order.repository';
-import { KafkaOrderPublisher } from './publishers/kafka/kafka-order.publisher';
 import { OrderMapper } from './mappers/order.mapper';
 import { PaginationMetaResponse } from './dtos/pagination-meta.dto';
 import { MAX_PRODUCT_QUANTITY } from './constants/order.constants';
 import { ProductQuantityExceededException } from './exceptions/product-quantity-exceeded-exception';
+import { OrderEvent } from './enums/order-event.enum';
+import { Order } from './order.entity';
 import { NewOrderItem } from './interfaces/new-order-item.interface';
 
 import { GetUserOrdersRequestDto } from './dtos/requests/get-user-orders.request.dto';
@@ -14,6 +16,8 @@ import { CreateOrderItemRequestDto } from './dtos/requests/create-order-item.req
 import { CreateOrderResponseDto } from './dtos/responses/create-order.response.dto';
 import { GetUserOrdersResponseDto } from './dtos/responses/get-user-orders.response.dto';
 
+import { AggregateType } from '../outbox/enums/aggregate-type.enum';
+import { OutboxService } from '../outbox/outbox.service';
 import { Product } from '../product/product.entity';
 import { ProductService } from '../product/product.service';
 import { UserService } from '../user/user.service';
@@ -21,10 +25,11 @@ import { UserService } from '../user/user.service';
 @Injectable()
 export class OrderService {
   constructor(
+    private readonly dataSource: DataSource,
     private readonly orderRepository: OrderRepository,
     private readonly productService: ProductService,
     private readonly userService: UserService,
-    private readonly orderPublisher: KafkaOrderPublisher,
+    private readonly outboxService: OutboxService,
   ) {}
 
   async createOrder(
@@ -43,15 +48,7 @@ export class OrderService {
 
     const items = this.buildOrderItems(products, quantities);
 
-    const order = await this.orderRepository.save({
-      userId,
-      totalAmount: this.calculateTotalAmount(items),
-      items,
-    });
-
-    this.orderPublisher.publishOrderCreated(
-      OrderMapper.toOrderCreatedEvent(order),
-    );
+    const order = await this.saveOrderWithEvent(userId, items);
 
     return OrderMapper.toCreateResponse(order);
   }
@@ -80,6 +77,30 @@ export class OrderService {
     };
 
     return OrderMapper.toGetUserOrdersResponse(data, meta);
+  }
+
+  private async saveOrderWithEvent(
+    userId: number,
+    items: NewOrderItem[],
+  ): Promise<Order> {
+    return this.dataSource.transaction(async (manager) => {
+      const order = await this.orderRepository.save(
+        { userId, totalAmount: this.calculateTotalAmount(items), items },
+        manager,
+      );
+
+      await this.outboxService.addEvent(
+        {
+          aggregateType: AggregateType.ORDER,
+          aggregateId: order.id,
+          event: OrderEvent.CREATED,
+          data: OrderMapper.toOrderCreatedEvent(order),
+        },
+        manager,
+      );
+
+      return order;
+    });
   }
 
   private buildOrderItems(

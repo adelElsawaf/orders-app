@@ -1,6 +1,6 @@
-import { Global, Inject, Module, OnModuleInit } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ClientKafka, ClientsModule, Transport } from '@nestjs/microservices';
+import { ClientsModule, Transport } from '@nestjs/microservices';
 import { Partitioners } from 'kafkajs';
 import { KAFKA_CLIENT } from './kafka.constants';
 
@@ -29,13 +29,4 @@ import { KAFKA_CLIENT } from './kafka.constants';
   ],
   exports: [ClientsModule],
 })
-export class KafkaModule implements OnModuleInit {
-  constructor(
-    @Inject(KAFKA_CLIENT)
-    private readonly kafkaClient: ClientKafka,
-  ) {}
-
-  async onModuleInit(): Promise<void> {
-    await this.kafkaClient.connect();
-  }
-}
+export class KafkaModule {}
