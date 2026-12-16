@@ -16,5 +16,6 @@ import { ActivityLogModule } from './activity-log/activity-log.module';
   ],
   controllers: [ProductController],
   providers: [ProductService, ProductDbRepository, ProductCacheRepository],
+  exports: [ProductService],
 })
 export class ProductModule {}

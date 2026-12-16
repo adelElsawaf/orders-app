@@ -7,6 +7,8 @@ import { ProductCacheRepository } from './repositories/product-cache.repository'
 
 import { ProductMapper } from './mappers/product.mapper';
 import { ProductNotFoundException } from './exceptions/product-not-found-exception';
+import { ProductNotActiveException } from './exceptions/product-not-active-exception';
+import { PublishingStatus } from './enums/publishing-status-enum';
 
 import { GetProductByIdResponseDto } from './dtos/responses/get-product-by-id.response.dto';
 import { CreateProductRequestDto } from './dtos/requests/create-product.request.dto';
@@ -43,6 +45,27 @@ export class ProductService {
     return ProductMapper.toGetByIdResponse(product);
   }
 
+  async getActiveProductsOrThrow(productIds: number[]): Promise<Product[]> {
+    const products = await this.productDbRepository.findByIds(productIds);
+    const productsById = new Map(
+      products.map((product) => [product.id, product]),
+    );
+
+    return productIds.map((productId) => {
+      const product = productsById.get(productId);
+
+      if (!product) {
+        throw new ProductNotFoundException(productId);
+      }
+
+      if (product.publishingStatus !== PublishingStatus.ACTIVE) {
+        throw new ProductNotActiveException(productId);
+      }
+
+      return product;
+    });
+  }
+
   async createProduct(
     createProductRequestDto: CreateProductRequestDto,
   ): Promise<CreateProductResponseDto> {
@@ -58,10 +81,11 @@ export class ProductService {
   ): Promise<UpdateProductResponseDto> {
     const product = await this.getProductFromDB(productId);
 
-    const updatedProduct = await this.productDbRepository.save({
-      ...product,
+    await this.productDbRepository.save({
       ...updateProductRequestDto,
+      id: productId,
     });
+    const updatedProduct = await this.getProductFromDB(productId);
 
     await this.productCacheRepository.deleteProductById(productId);
 

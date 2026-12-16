@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { Product } from '../product.entity';
 
@@ -15,6 +15,10 @@ export class ProductDbRepository {
     return this.repository.findOne({
       where: { id: productId },
     });
+  }
+
+  async findByIds(productIds: number[]): Promise<Product[]> {
+    return this.repository.findBy({ id: In(productIds) });
   }
 
   async save(createProductData: Partial<Product>): Promise<Product> {

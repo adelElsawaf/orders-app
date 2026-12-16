@@ -1,15 +1,23 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { OutboxModule } from '../common/outbox/outbox.module';
+import { ProductModule } from '../product/product.module';
+import { UserModule } from '../user/user.module';
 import { Order } from './order.entity';
-import { OrdersController } from './order.controller';
+import { OrderController } from './order.controller';
 import { OrderService } from './order.service';
-import { OrdersRepository } from './order.repository';
+import { OrderRepository } from './order.repository';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Order])],
-  controllers: [OrdersController],
-  providers: [OrderService, OrdersRepository],
+  imports: [
+    TypeOrmModule.forFeature([Order]),
+    ProductModule,
+    UserModule,
+    OutboxModule,
+  ],
+  controllers: [OrderController],
+  providers: [OrderService, OrderRepository],
   exports: [OrderService],
 })
 export class OrderModule {}

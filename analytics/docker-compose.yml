@@ -1,16 +1,17 @@
 name: orders-app-analytics
 
 services:
-  mongodb:
-    image: mongo:8
-    container_name: analytics-mongodb
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: mongo_password
+  postgres:
+    image: postgres:16-alpine
+    container_name: analytics_db
     ports:
-      - '27019:27017'
+      - '5436:5432'
+    environment:
+      POSTGRES_USER: analytics_db
+      POSTGRES_PASSWORD: '123456'
+      POSTGRES_DB: analytics_db
     volumes:
-      - mongodb_data:/data/db
+      - postgres_data:/var/lib/postgresql/data
 
 volumes:
-  mongodb_data:
+  postgres_data:

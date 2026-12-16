@@ -13,6 +13,7 @@ import { GetProductByIdRequestDto } from './dtos/requests/get-product-by-id.requ
 import { CreateProductRequestDto } from './dtos/requests/create-product.request.dto';
 import { CreateProductResponseDto } from './dtos/responses/create-product.response.dto';
 import { UpdateProductRequestDto } from './dtos/requests/update-product.request.dto';
+import { UpdateProductResponseDto } from './dtos/responses/update-product.response.dto';
 import { RateLimit } from '../common/rate-limiter/decorators/rate-limiter.decorator';
 import { RateLimitGuard } from '../common/guards/rate-limit.guard';
 @Controller('products')
@@ -40,10 +41,9 @@ export class ProductController {
 
   @Patch(':productId')
   async updateProduct(
-    @Param('productId')
-    productId: number,
+    @Param() { productId }: GetProductByIdRequestDto,
     @Body() updateProductRequestDto: UpdateProductRequestDto,
-  ): Promise<GetProductByIdResponseDto> {
+  ): Promise<UpdateProductResponseDto> {
     return this.productService.updateProduct(
       productId,
       updateProductRequestDto,

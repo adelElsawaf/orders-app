@@ -7,6 +7,7 @@ import {
   ManyToOne,
   OneToMany,
   JoinColumn,
+  Index,
 } from 'typeorm';
 
 import { OrderItem } from '../order-item/order-item.entity';
@@ -14,6 +15,7 @@ import { User } from '../user/user.entity';
 import { OrderStatus } from './enums/order-status.enum';
 
 @Entity('orders')
+@Index('idx_orders_user_id_id', ['userId', 'id'])
 export class Order {
   @PrimaryGeneratedColumn()
   id: number;
