@@ -1,0 +1,17 @@
+name: orders-app-analytics
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: analytics_db
+    ports:
+      - '5436:5432'
+    environment:
+      POSTGRES_USER: analytics_db
+      POSTGRES_PASSWORD: '123456'
+      POSTGRES_DB: analytics_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
