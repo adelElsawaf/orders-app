@@ -10,6 +10,6 @@ async function bootstrap() {
   app.connectMicroservice(getKafkaOptions(app.get(ConfigService)));
   await app.startAllMicroservices();
 
-  await app.listen(process.env.PORT ?? 3001);
+  await app.listen(app.get(ConfigService).get<number>('PORT', 3001));
 }
 void bootstrap();

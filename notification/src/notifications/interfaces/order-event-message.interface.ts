@@ -1,8 +1,8 @@
-import { OrderEvent } from '../enums/order-event.enum';
+import { EventType } from '../enums/event-type.enum';
 import { OrderCreatedEvent } from './order-created-event.interface';
 
 export interface OrderEventMessage {
   id: string;
-  event: OrderEvent;
+  event: EventType;
   data: OrderCreatedEvent;
 }
