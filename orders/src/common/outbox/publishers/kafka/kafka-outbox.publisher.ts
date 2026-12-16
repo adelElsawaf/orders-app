@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ClientKafka } from '@nestjs/microservices';
 
-import { KAFKA_CLIENT } from '../../../common/kafka/kafka.constants';
+import { KAFKA_CLIENT } from '../../../kafka/kafka.constants';
 import { EventMessage } from '../../interfaces/event-message.interface';
 import { OutboxEvent } from '../../outbox-event.entity';
 import { KAFKA_TOPICS } from './constants/kafka-topics.constants';
@@ -18,10 +18,10 @@ export class KafkaOutboxPublisher {
 
     await this.kafkaClient.producer.sendBatch({
       topicMessages: events.map((event) => ({
-        topic: KAFKA_TOPICS[event.aggregateType],
+        topic: KAFKA_TOPICS[event.entityType],
         messages: [
           {
-            key: String(event.aggregateId),
+            key: String(event.entityId),
             value: JSON.stringify(this.toMessage(event)),
           },
         ],

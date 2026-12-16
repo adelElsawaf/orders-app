@@ -7,7 +7,7 @@ import { OutboxService } from './outbox.service';
 export class OutboxJob {
   constructor(private readonly outboxService: OutboxService) {}
 
-  @Cron(CronExpression.EVERY_5_SECONDS, { waitForCompletion: true })
+  @Cron(CronExpression.EVERY_SECOND, { waitForCompletion: true })
   async publishPendingEvents(): Promise<void> {
     await this.outboxService.publishPendingEvents();
   }

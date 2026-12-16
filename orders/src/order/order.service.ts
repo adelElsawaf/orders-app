@@ -6,7 +6,6 @@ import { OrderMapper } from './mappers/order.mapper';
 import { PaginationMetaResponse } from './dtos/pagination-meta.dto';
 import { MAX_PRODUCT_QUANTITY } from './constants/order.constants';
 import { ProductQuantityExceededException } from './exceptions/product-quantity-exceeded-exception';
-import { OrderEvent } from './enums/order-event.enum';
 import { Order } from './order.entity';
 import { NewOrderItem } from './interfaces/new-order-item.interface';
 
@@ -16,8 +15,9 @@ import { CreateOrderItemRequestDto } from './dtos/requests/create-order-item.req
 import { CreateOrderResponseDto } from './dtos/responses/create-order.response.dto';
 import { GetUserOrdersResponseDto } from './dtos/responses/get-user-orders.response.dto';
 
-import { AggregateType } from '../outbox/enums/aggregate-type.enum';
-import { OutboxService } from '../outbox/outbox.service';
+import { EntityType } from '../common/outbox/enums/entity-type.enum';
+import { EventType } from '../common/outbox/enums/event-type.enum';
+import { OutboxService } from '../common/outbox/outbox.service';
 import { Product } from '../product/product.entity';
 import { ProductService } from '../product/product.service';
 import { UserService } from '../user/user.service';
@@ -91,9 +91,9 @@ export class OrderService {
 
       await this.outboxService.addEvent(
         {
-          aggregateType: AggregateType.ORDER,
-          aggregateId: order.id,
-          event: OrderEvent.CREATED,
+          entityType: EntityType.ORDER,
+          entityId: order.id,
+          event: EventType.ORDER_CREATED,
           data: OrderMapper.toOrderCreatedEvent(order),
         },
         manager,

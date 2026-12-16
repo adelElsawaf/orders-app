@@ -19,19 +19,29 @@ export class OutboxService {
   }
 
   async publishPendingEvents(): Promise<void> {
-    await this.dataSource.transaction(async (manager) => {
+    let publishedCount: number;
+
+    do {
+      publishedCount = await this.publishNextBatch();
+    } while (publishedCount === OUTBOX_BATCH_SIZE);
+  }
+
+  private async publishNextBatch(): Promise<number> {
+    return this.dataSource.transaction(async (manager) => {
       const events = await this.outboxRepository.findPendingForUpdate(
         OUTBOX_BATCH_SIZE,
         manager,
       );
 
-      if (events.length === 0) return;
+      if (events.length === 0) return 0;
 
       await this.outboxPublisher.publish(events);
       await this.outboxRepository.markAsPublished(
         events.map((event) => event.id),
         manager,
       );
+
+      return events.length;
     });
   }
 }

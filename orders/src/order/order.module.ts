@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { OutboxModule } from '../outbox/outbox.module';
+import { OutboxModule } from '../common/outbox/outbox.module';
 import { ProductModule } from '../product/product.module';
 import { UserModule } from '../user/user.module';
 import { Order } from './order.entity';

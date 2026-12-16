@@ -1,4 +1,4 @@
-import { randomUUID } from 'crypto';
+import { randomUUIDv7 } from 'crypto';
 import { Injectable } from '@nestjs/common';
 import { EntityManager, In, IsNull } from 'typeorm';
 
@@ -8,7 +8,7 @@ import { NewOutboxEvent } from './interfaces/new-outbox-event.interface';
 @Injectable()
 export class OutboxRepository {
   async insert(event: NewOutboxEvent, manager: EntityManager): Promise<void> {
-    await manager.insert(OutboxEvent, { id: randomUUID(), ...event });
+    await manager.insert(OutboxEvent, { id: randomUUIDv7(), ...event });
   }
 
   async findPendingForUpdate(
