@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your receipt for order #{{orderId}}</title>
+  </head>
+  <body
+    style="
+      margin: 0;
+      padding: 0;
+      background-color: #f4f5f7;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #1f2937;
+    "
+  >
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      style="background-color: #f4f5f7; padding: 32px 16px"
+    >
+      <tr>
+        <td align="center">
+          <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            style="
+              max-width: 600px;
+              background-color: #ffffff;
+              border-radius: 12px;
+              overflow: hidden;
+            "
+          >
+            <tr>
+              <td style="background-color: #111827; padding: 24px 32px">
+                <span style="font-size: 20px; font-weight: bold; color: #ffffff"
+                  >Orders App</span
+                >
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding: 32px 32px 8px">
+                <h1 style="margin: 0 0 8px; font-size: 24px; color: #111827">
+                  Thanks for your order!
+                </h1>
+                <p
+                  style="
+                    margin: 0;
+                    font-size: 15px;
+                    line-height: 22px;
+                    color: #4b5563;
+                  "
+                >
+                  We've received your order and it's being processed. Here's
+                  your receipt.
+                </p>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding: 16px 32px">
+                <span
+                  style="
+                    display: inline-block;
+                    padding: 6px 12px;
+                    background-color: #eef2ff;
+                    color: #4338ca;
+                    border-radius: 999px;
+                    font-size: 13px;
+                    font-weight: bold;
+                  "
+                >
+                  Order #{{orderId}}
+                </span>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding: 8px 32px">
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  style="border-collapse: collapse; font-size: 14px"
+                >
+                  <tr>
+                    <th
+                      align="left"
+                      style="
+                        padding: 12px 0;
+                        border-bottom: 2px solid #e5e7eb;
+                        color: #6b7280;
+                        font-size: 12px;
+                        text-transform: uppercase;
+                        letter-spacing: 0.5px;
+                      "
+                    >
+                      Product
+                    </th>
+                    <th
+                      align="center"
+                      style="
+                        padding: 12px 0;
+                        border-bottom: 2px solid #e5e7eb;
+                        color: #6b7280;
+                        font-size: 12px;
+                        text-transform: uppercase;
+                        letter-spacing: 0.5px;
+                      "
+                    >
+                      Qty
+                    </th>
+                    <th
+                      align="right"
+                      style="
+                        padding: 12px 0;
+                        border-bottom: 2px solid #e5e7eb;
+                        color: #6b7280;
+                        font-size: 12px;
+                        text-transform: uppercase;
+                        letter-spacing: 0.5px;
+                      "
+                    >
+                      Unit price
+                    </th>
+                  </tr>
+                  {{#each items}}
+                  <tr>
+                    <td
+                      align="left"
+                      style="padding: 14px 0; border-bottom: 1px solid #f0f1f3"
+                    >
+                      Product #{{productId}}
+                    </td>
+                    <td
+                      align="center"
+                      style="
+                        padding: 14px 0;
+                        border-bottom: 1px solid #f0f1f3;
+                        color: #4b5563;
+                      "
+                    >
+                      {{quantity}}
+                    </td>
+                    <td
+                      align="right"
+                      style="padding: 14px 0; border-bottom: 1px solid #f0f1f3"
+                    >
+                      {{unitPrice}}
+                    </td>
+                  </tr>
+                  {{/each}}
+                  <tr>
+                    <td
+                      colspan="2"
+                      align="left"
+                      style="
+                        padding: 20px 0 8px;
+                        font-size: 16px;
+                        font-weight: bold;
+                        color: #111827;
+                      "
+                    >
+                      Total
+                    </td>
+                    <td
+                      align="right"
+                      style="
+                        padding: 20px 0 8px;
+                        font-size: 20px;
+                        font-weight: bold;
+                        color: #111827;
+                      "
+                    >
+                      {{totalAmount}}
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding: 24px 32px 32px">
+                <p
+                  style="
+                    margin: 0;
+                    font-size: 13px;
+                    line-height: 20px;
+                    color: #6b7280;
+                  "
+                >
+                  Questions about your order? Just reply to this email.
+                </p>
+              </td>
+            </tr>
+          </table>
+
+          <p style="margin: 16px 0 0; font-size: 12px; color: #9ca3af">
+            You're receiving this email because you placed an order with Orders
+            App.
+          </p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

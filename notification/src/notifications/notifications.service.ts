@@ -1,10 +1,19 @@
 import { Injectable } from '@nestjs/common';
 
-import { OrderCreatedV1Payload } from '@orders-app/contracts/orders';
+import { EmailSender } from './email/email-sender';
+import { EmailTemplate } from './email/templates/enums/email-template.enum';
+import { OrderReceipt } from './email/templates/orders/interfaces/order-receipt.interface';
 
 @Injectable()
 export class NotificationsService {
-  handleOrderCreated(order: OrderCreatedV1Payload): void {
-    console.log('Order created:', order);
+  constructor(private readonly emailSender: EmailSender) {}
+
+  async sendOrderReceipt(to: string, receipt: OrderReceipt): Promise<void> {
+    await this.emailSender.send({
+      to,
+      subject: `Your receipt for order #${receipt.orderId}`,
+      template: EmailTemplate.ORDER_RECEIPT,
+      placeholders: receipt,
+    });
   }
 }

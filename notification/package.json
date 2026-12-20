@@ -28,7 +28,9 @@
     "@nestjs/microservices": "^11.2.12",
     "@nestjs/platform-express": "^11.0.1",
     "@orders-app/contracts": "file:../contracts",
+    "handlebars": "^4.7.10",
     "kafkajs": "^2.2.4",
+    "nodemailer": "^10.6.8",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
   },

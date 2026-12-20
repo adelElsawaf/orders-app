@@ -12,12 +12,17 @@ export class KafkaOrderConsumer {
   constructor(private readonly notificationsService: NotificationsService) {}
 
   @EventPattern(ORDERS_TOPIC)
-  handleOrderEvent(@Payload() message: unknown): void {
+  async handleCreateOrderEvent(@Payload() message: unknown): Promise<void> {
     const result = decodeEvent(message, OrderCreatedV1);
 
     switch (result.status) {
-      case DecodeStatus.OK:
-        return this.notificationsService.handleOrderCreated(result.event.data);
+      case DecodeStatus.OK: {
+        const { orderId, userId, totalAmount, items } = result.event.data;
+        return this.notificationsService.sendOrderReceipt(
+          `user-${userId}@example.com`,
+          { orderId, totalAmount, items },
+        );
+      }
       case DecodeStatus.IGNORED:
         return;
       case DecodeStatus.INVALID:

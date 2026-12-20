@@ -1,16 +1,13 @@
 name: orders-app-notification
 
 services:
-  mongodb:
-    image: mongo:8
-    container_name: notification-mongodb
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    container_name: notification-mailpit
     environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: mongo_password
+      MP_MAX_MESSAGES: 5000
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
     ports:
-      - '27018:27017'
-    volumes:
-      - mongodb_data:/data/db
-
-volumes:
-  mongodb_data:
+      - '1025:1025'
+      - '8025:8025'
