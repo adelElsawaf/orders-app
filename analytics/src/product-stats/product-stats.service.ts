@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { ProductStatsRepository } from './product-stats.repository';
-import { OrderCreatedEvent } from './interfaces/order-created-event.interface';
+import { OrderCreatedV1Payload } from '@orders-app/contracts/orders';
 
 @Injectable()
 export class ProductStatsService {
@@ -11,7 +11,7 @@ export class ProductStatsService {
 
   async handleOrderCreated(
     eventId: string,
-    order: OrderCreatedEvent,
+    order: OrderCreatedV1Payload,
   ): Promise<void> {
     if (order.items.length === 0) return;
 

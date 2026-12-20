@@ -1,0 +1,22 @@
+{
+  "name": "@orders-app/contracts",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "exports": {
+    ".": "./dist/src/index.js",
+    "./*": "./dist/src/*/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.3"
+  }
+}

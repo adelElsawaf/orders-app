@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { ProductStats } from './product-stats.entity';
-import { OrderCreatedEventItem } from './interfaces/order-created-event.interface';
+import { ProductQuantity } from './interfaces/product-quantity.interface';
 
 @Injectable()
 export class ProductStatsRepository {
@@ -14,7 +14,7 @@ export class ProductStatsRepository {
 
   async incrementForOrderOnce(
     eventId: string,
-    items: OrderCreatedEventItem[],
+    items: ProductQuantity[],
   ): Promise<void> {
     await this.repository.query(
       `WITH claimed AS (

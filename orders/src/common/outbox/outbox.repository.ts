@@ -3,11 +3,14 @@ import { Injectable } from '@nestjs/common';
 import { EntityManager, In, IsNull } from 'typeorm';
 
 import { OutboxEvent } from './outbox-event.entity';
-import { NewOutboxEvent } from './interfaces/new-outbox-event.interface';
+import { OutboxEventRecord } from './interfaces/outbox-event-record.interface';
 
 @Injectable()
 export class OutboxRepository {
-  async insert(event: NewOutboxEvent, manager: EntityManager): Promise<void> {
+  async insert(
+    event: OutboxEventRecord,
+    manager: EntityManager,
+  ): Promise<void> {
     await manager.insert(OutboxEvent, { id: randomUUIDv7(), ...event });
   }
 
@@ -16,7 +19,7 @@ export class OutboxRepository {
     manager: EntityManager,
   ): Promise<OutboxEvent[]> {
     return manager.find(OutboxEvent, {
-      where: { publishedAt: IsNull() },
+      where: { publishedAt: IsNull(), failedAt: IsNull() },
       order: { createdAt: 'ASC' },
       take: limit,
       lock: { mode: 'pessimistic_write' },
@@ -31,6 +34,18 @@ export class OutboxRepository {
       OutboxEvent,
       { id: In(eventIds) },
       { publishedAt: new Date() },
+    );
+  }
+
+  async markAsFailed(
+    eventId: string,
+    failureReason: string,
+    manager: EntityManager,
+  ): Promise<void> {
+    await manager.update(
+      OutboxEvent,
+      { id: eventId },
+      { failedAt: new Date(), failureReason },
     );
   }
 }

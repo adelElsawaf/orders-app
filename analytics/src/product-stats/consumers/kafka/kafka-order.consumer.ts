@@ -1,10 +1,9 @@
 import { Controller, Logger } from '@nestjs/common';
 import { EventPattern, Payload } from '@nestjs/microservices';
+import { decodeEvent, DecodeStatus } from '@orders-app/contracts';
+import { ORDERS_TOPIC, OrderCreatedV1 } from '@orders-app/contracts/orders';
 
-import { EventType } from '../../enums/event-type.enum';
-import type { OrderEventMessage } from '../../interfaces/order-event-message.interface';
 import { ProductStatsService } from '../../product-stats.service';
-import { ORDERS_TOPIC } from './constants/order-topics.constants';
 
 @Controller()
 export class KafkaOrderConsumer {
@@ -13,20 +12,20 @@ export class KafkaOrderConsumer {
   constructor(private readonly productStatsService: ProductStatsService) {}
 
   @EventPattern(ORDERS_TOPIC)
-  async handleOrderEvent(@Payload() message: OrderEventMessage): Promise<void> {
-    if (message?.event !== EventType.ORDER_CREATED) return;
+  async handleOrderEvent(@Payload() message: unknown): Promise<void> {
+    const result = decodeEvent(message, OrderCreatedV1);
 
-    if (!this.isValidOrderCreated(message)) {
-      this.logger.warn(
-        `Skipping malformed order event: ${JSON.stringify(message)}`,
-      );
-      return;
+    switch (result.status) {
+      case DecodeStatus.OK:
+        return this.productStatsService.handleOrderCreated(
+          result.event.id,
+          result.event.data,
+        );
+      case DecodeStatus.IGNORED:
+        return;
+      case DecodeStatus.INVALID:
+        this.logger.warn(`Skipping event: ${result.reason}`);
+        return;
     }
-
-    await this.productStatsService.handleOrderCreated(message.id, message.data);
-  }
-
-  private isValidOrderCreated(message: OrderEventMessage): boolean {
-    return typeof message.id === 'string' && Array.isArray(message.data?.items);
   }
 }

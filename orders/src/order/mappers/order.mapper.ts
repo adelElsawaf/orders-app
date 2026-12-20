@@ -5,7 +5,7 @@ import { OrderItemResponse } from '../dtos/responses/order-item.response.dto';
 import { GetUserOrdersResponseDto } from '../dtos/responses/get-user-orders.response.dto';
 import { OrderResponse } from '../dtos/responses/order.response.dto';
 import { PaginationMetaResponse } from '../dtos/pagination-meta.dto';
-import { OrderCreatedEvent } from '../interfaces/order-created-event.interface';
+import { OrderCreatedV1Payload } from '@orders-app/contracts/orders';
 
 export class OrderMapper {
   static toOrderResponse(order: Order): OrderResponse {
@@ -39,7 +39,7 @@ export class OrderMapper {
     };
   }
 
-  static toOrderCreatedEvent(order: Order): OrderCreatedEvent {
+  static toOrderCreatedEvent(order: Order): OrderCreatedV1Payload {
     return {
       orderId: order.id,
       userId: order.userId,

@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
-import { OrderCreatedEvent } from './interfaces/order-created-event.interface';
+import { OrderCreatedV1Payload } from '@orders-app/contracts/orders';
 
 @Injectable()
 export class NotificationsService {
-  handleOrderCreated(order: OrderCreatedEvent): void {
+  handleOrderCreated(order: OrderCreatedV1Payload): void {
     console.log('Order created:', order);
   }
 }
