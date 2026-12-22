@@ -5,8 +5,6 @@ import type { SMTPSentMessageInfo, Transporter } from 'nodemailer';
 
 import { smtpConfig } from './config/smtp.config';
 import { SendEmailInput } from './interfaces/send-email-input.interface';
-import { EmailTemplate } from './templates/enums/email-template.enum';
-import { renderTemplate } from './templates/render-template';
 
 @Injectable()
 export class EmailSender implements OnModuleDestroy {
@@ -18,6 +16,8 @@ export class EmailSender implements OnModuleDestroy {
   ) {
     const { host, port, secure, user, pass } = config;
     this.transporter = createTransport({
+      pool: true,
+      maxConnections: 10,
       host,
       port,
       secure,
@@ -25,17 +25,12 @@ export class EmailSender implements OnModuleDestroy {
     });
   }
 
-  async send<T extends EmailTemplate>({
-    to,
-    subject,
-    template,
-    placeholders,
-  }: SendEmailInput<T>): Promise<string> {
+  async send({ to, subject, html }: SendEmailInput): Promise<string> {
     const info = await this.transporter.sendMail({
       from: this.config.from,
       to,
       subject,
-      html: renderTemplate(template, placeholders),
+      html,
     });
     return info.messageId;
   }

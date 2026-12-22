@@ -6,7 +6,7 @@
     "deleteOutDir": true,
     "assets": [
       {
-        "include": "notifications/email/templates/**/*.html",
+        "include": "notification-jobs/email-templates/**/*.html",
         "watchAssets": true
       }
     ]

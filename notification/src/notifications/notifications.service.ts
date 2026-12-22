@@ -1,19 +1,43 @@
 import { Injectable } from '@nestjs/common';
+import { DataSource } from 'typeorm';
 
-import { EmailSender } from './email/email-sender';
-import { EmailTemplate } from './email/templates/enums/email-template.enum';
-import { OrderReceipt } from './email/templates/orders/interfaces/order-receipt.interface';
+import { NotificationJobsService } from '../notification-jobs/notification-jobs.service';
+import { NOTIFICATION_CHANNELS } from './constants/notification-channels.constants';
+import { NotificationType } from './enums/notification-type.enum';
+import { OrderCreatedInput } from './interfaces/order-created-input.interface';
+import { NotificationsRepository } from './notifications.repository';
 
 @Injectable()
 export class NotificationsService {
-  constructor(private readonly emailSender: EmailSender) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly notificationsRepository: NotificationsRepository,
+    private readonly jobsService: NotificationJobsService,
+  ) {}
 
-  async sendOrderReceipt(to: string, receipt: OrderReceipt): Promise<void> {
-    await this.emailSender.send({
-      to,
-      subject: `Your receipt for order #${receipt.orderId}`,
-      template: EmailTemplate.ORDER_RECEIPT,
-      placeholders: receipt,
+  async notifyOrderCreated(order: OrderCreatedInput): Promise<void> {
+    const { eventId, userId, orderId, totalAmount, items } = order;
+    const type = NotificationType.ORDER_RECEIPT;
+
+    const jobs = await this.dataSource.transaction(async (manager) => {
+      const notificationId = await this.notificationsRepository.insertIfNew(
+        { eventId, type, payload: { orderId, totalAmount, items } },
+        manager,
+      );
+      if (!notificationId) {
+        return [];
+      }
+
+      return this.jobsService.createPending(
+        manager,
+        NOTIFICATION_CHANNELS[type].map((channel) => ({
+          notificationId,
+          channel,
+          recipient: `user-${userId}@example.com`,
+        })),
+      );
     });
+
+    await this.jobsService.enqueueAll(jobs);
   }
 }

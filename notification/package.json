@@ -22,17 +22,26 @@
     "test:e2e": "jest --config ./test/jest-e2e.json"
   },
   "dependencies": {
+    "@bull-board/api": "^9.15.0",
+    "@bull-board/express": "^9.15.0",
+    "@bull-board/nestjs": "^9.15.0",
+    "@nestjs/bullmq": "^12.0.2",
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^11.0.1",
     "@nestjs/microservices": "^11.2.12",
     "@nestjs/platform-express": "^11.0.1",
+    "@nestjs/typeorm": "^12.0.3",
     "@orders-app/contracts": "file:../contracts",
+    "bullmq": "^6.9.0",
     "handlebars": "^4.7.10",
+    "ioredis": "^6.2.0",
     "kafkajs": "^2.2.4",
     "nodemailer": "^10.6.8",
+    "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "typeorm": "^1.1.4"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
