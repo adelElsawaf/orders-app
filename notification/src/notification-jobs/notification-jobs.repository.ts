@@ -34,6 +34,35 @@ export class NotificationJobsRepository {
     });
   }
 
+  async findStalePending(
+    staleAfterSeconds: number,
+    limit: number,
+  ): Promise<NotificationJob[]> {
+    return this.dataSource.query<NotificationJob[]>(
+      `SELECT * FROM notification_jobs
+       WHERE status = 'pending' AND "createdAt" < now() - make_interval(secs => $1)
+       ORDER BY "createdAt"
+       LIMIT $2`,
+      [staleAfterSeconds, limit],
+    );
+  }
+
+  async markQueued(ids: string[]): Promise<void> {
+    await this.dataSource.query(
+      `UPDATE notification_jobs SET status = 'queued', "updatedAt" = now()
+       WHERE id = ANY($1) AND status = 'pending'`,
+      [ids],
+    );
+  }
+
+  async markFailed(jobId: string): Promise<void> {
+    await this.dataSource.query(
+      `UPDATE notification_jobs SET status = 'failed', "updatedAt" = now()
+       WHERE "jobId" = $1 AND status <> 'sent'`,
+      [jobId],
+    );
+  }
+
   async markSent(
     jobId: string,
     manager: EntityManager = this.dataSource.manager,

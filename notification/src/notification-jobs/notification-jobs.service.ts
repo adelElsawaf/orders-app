@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManager } from 'typeorm';
 
+import {
+  RECONCILE_BATCH_SIZE,
+  RECONCILE_STALE_AFTER_SECONDS,
+} from './constants/reconcile-queue.constants';
 import { NotificationType } from '../notifications/enums/notification-type.enum';
 import { EmailSender } from '../common/email/email-sender';
 import { EmailTemplate } from './email-templates/enums/email-template.enum';
@@ -33,9 +37,26 @@ export class NotificationJobsService {
   }
 
   async enqueueAll(jobs: NotificationJob[]): Promise<void> {
+    if (jobs.length === 0) {
+      return;
+    }
+
     for (const job of jobs) {
       await this.producer.enqueue(job);
     }
+    await this.jobsRepository.markQueued(jobs.map((job) => job.id));
+  }
+
+  async requeueStale(): Promise<void> {
+    const jobs = await this.jobsRepository.findStalePending(
+      RECONCILE_STALE_AFTER_SECONDS,
+      RECONCILE_BATCH_SIZE,
+    );
+    await this.enqueueAll(jobs);
+  }
+
+  async markFailed(jobId: string): Promise<void> {
+    await this.jobsRepository.markFailed(jobId);
   }
 
   async deliver(jobId: string): Promise<void> {
