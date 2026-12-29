@@ -1,10 +1,18 @@
 import { Controller, Logger } from '@nestjs/common';
-import { EventPattern, Payload } from '@nestjs/microservices';
+import {
+  EventPattern,
+  KafkaRetriableException,
+  Payload,
+} from '@nestjs/microservices';
+import { decodeEvent, DecodeStatus, Event } from '@orders-app/contracts';
+import {
+  ORDERS_TOPIC,
+  OrderCreatedV1,
+  OrderCreatedV1Payload,
+} from '@orders-app/contracts/orders';
 
-import { EventType } from '../../enums/event-type.enum';
-import type { OrderEventMessage } from '../../interfaces/order-event-message.interface';
+import { OrderCreatedInput } from '../../interfaces/order-created-input.interface';
 import { NotificationsService } from '../../notifications.service';
-import { ORDERS_TOPIC } from './constants/order-topics.constants';
 
 @Controller()
 export class KafkaOrderConsumer {
@@ -13,20 +21,34 @@ export class KafkaOrderConsumer {
   constructor(private readonly notificationsService: NotificationsService) {}
 
   @EventPattern(ORDERS_TOPIC)
-  handleOrderEvent(@Payload() message: OrderEventMessage): void {
-    if (message?.event !== EventType.ORDER_CREATED) return;
+  async handleCreateOrderEvent(@Payload() message: unknown): Promise<void> {
+    const result = decodeEvent(message, OrderCreatedV1);
 
-    if (!this.isValidOrderCreated(message)) {
-      this.logger.warn(
-        `Skipping malformed order event: ${JSON.stringify(message)}`,
-      );
-      return;
+    switch (result.status) {
+      case DecodeStatus.OK:
+        return this.notifyOrderCreated(this.toOrderCreatedInput(result.event));
+      case DecodeStatus.IGNORED:
+        return;
+      case DecodeStatus.INVALID:
+        this.logger.warn(`Skipping event: ${result.reason}`);
+        return;
     }
-
-    this.notificationsService.handleOrderCreated(message.data);
   }
 
-  private isValidOrderCreated(message: OrderEventMessage): boolean {
-    return typeof message.id === 'string' && Array.isArray(message.data?.items);
+  private async notifyOrderCreated(input: OrderCreatedInput): Promise<void> {
+    try {
+      await this.notificationsService.notifyOrderCreated(input);
+    } catch (error) {
+      const reason = `Failed to handle event ${input.eventId}, Kafka will redeliver`;
+      this.logger.error(reason, (error as Error).stack);
+      throw new KafkaRetriableException(reason);
+    }
+  }
+
+  private toOrderCreatedInput(
+    event: Event<OrderCreatedV1Payload>,
+  ): OrderCreatedInput {
+    const { orderId, userId, totalAmount, items } = event.data;
+    return { eventId: event.id, userId, orderId, totalAmount, items };
   }
 }

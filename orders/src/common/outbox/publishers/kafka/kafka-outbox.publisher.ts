@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ClientKafka } from '@nestjs/microservices';
 
 import { KAFKA_CLIENT } from '../../../kafka/kafka.constants';
-import { EventMessage } from '../../interfaces/event-message.interface';
+import { OutboxEventMapper } from '../../mappers/outbox-event.mapper';
 import { OutboxEvent } from '../../outbox-event.entity';
 import { KAFKA_TOPICS } from './constants/kafka-topics.constants';
 
@@ -22,7 +22,7 @@ export class KafkaOutboxPublisher {
         messages: [
           {
             key: String(event.entityId),
-            value: JSON.stringify(this.toMessage(event)),
+            value: JSON.stringify(OutboxEventMapper.toMessage(event)),
           },
         ],
       })),
@@ -36,9 +36,5 @@ export class KafkaOutboxPublisher {
       await this.kafkaClient.close();
       throw error;
     }
-  }
-
-  private toMessage({ id, event, data }: OutboxEvent): EventMessage {
-    return { id, event, data };
   }
 }

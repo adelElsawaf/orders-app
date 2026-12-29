@@ -16,8 +16,8 @@ import { CreateOrderResponseDto } from './dtos/responses/create-order.response.d
 import { GetUserOrdersResponseDto } from './dtos/responses/get-user-orders.response.dto';
 
 import { EntityType } from '../common/outbox/enums/entity-type.enum';
-import { EventType } from '../common/outbox/enums/event-type.enum';
 import { OutboxService } from '../common/outbox/outbox.service';
+import { OrderCreatedV1 } from '@orders-app/contracts/orders';
 import { Product } from '../product/product.entity';
 import { ProductService } from '../product/product.service';
 import { UserService } from '../user/user.service';
@@ -90,10 +90,10 @@ export class OrderService {
       );
 
       await this.outboxService.addEvent(
+        OrderCreatedV1,
         {
           entityType: EntityType.ORDER,
           entityId: order.id,
-          event: EventType.ORDER_CREATED,
           data: OrderMapper.toOrderCreatedEvent(order),
         },
         manager,
@@ -102,6 +102,9 @@ export class OrderService {
       return order;
     });
   }
+
+  //no need for outbox table & service , just push the event and have alarams & incdents.
+  // user send 3 msg how to maintain there orders even if msg 1 failed and also process others msgs
 
   private buildOrderItems(
     products: Product[],

@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Payload of order_created, version 1. Published once when an order is created.",
+  "type": "object",
+  "required": ["orderId", "userId", "totalAmount", "items"],
+  "properties": {
+    "orderId": {
+      "description": "Id of the created order. Also the Kafka message key.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "userId": {
+      "description": "Id of the user who placed the order.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "totalAmount": {
+      "description": "Order total as a decimal string with up to 2 fraction digits, e.g. \"149.90\". A string to avoid floating point rounding.",
+      "type": "string",
+      "pattern": "^\\d+(\\.\\d{1,2})?$"
+    },
+    "items": {
+      "description": "Order lines. At least one; each productId appears once.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["productId", "quantity", "unitPrice"],
+        "properties": {
+          "productId": {
+            "description": "Id of the ordered product.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "quantity": {
+            "description": "Units ordered of this product.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "unitPrice": {
+            "description": "Price of one unit at order time, as a decimal string with up to 2 fraction digits.",
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,2})?$"
+          }
+        }
+      }
+    }
+  }
+}

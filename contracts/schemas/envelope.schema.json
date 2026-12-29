@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Wrapper shared by every event published to Kafka.",
+  "type": "object",
+  "required": ["id", "event", "data"],
+  "properties": {
+    "id": {
+      "description": "Unique event id (UUIDv7). Consumers dedupe on it.",
+      "type": "string",
+      "format": "uuid"
+    },
+    "event": {
+      "description": "Event type, e.g. order_created.",
+      "type": "string"
+    },
+    "version": {
+      "description": "Payload version of this event type. Missing means 1 (events published before versioning).",
+      "type": "integer",
+      "minimum": 1
+    },
+    "data": {
+      "description": "Event payload. Its schema depends on event and version.",
+      "type": "object"
+    }
+  }
+}

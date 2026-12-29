@@ -1,16 +1,38 @@
 name: orders-app-notification
 
 services:
-  mongodb:
-    image: mongo:8
-    container_name: notification-mongodb
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: mongo_password
+  postgres:
+    image: postgres:16-alpine
+    container_name: notification-postgres
     ports:
-      - '27018:27017'
+      - '5437:5432'
+    environment:
+      POSTGRES_USER: notification_db
+      POSTGRES_PASSWORD: '123456'
+      POSTGRES_DB: notification_db
     volumes:
-      - mongodb_data:/data/db
+      - postgres_data:/var/lib/postgresql/data
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    container_name: notification-mailpit
+    environment:
+      MP_MAX_MESSAGES: 5000
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+    ports:
+      - '1025:1025'
+      - '8025:8025'
+
+  redis:
+    image: redis:7-alpine
+    container_name: notification-redis
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '6380:6379'
+    volumes:
+      - redis_data:/data
 
 volumes:
-  mongodb_data:
+  postgres_data:
+  redis_data:
