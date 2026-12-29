@@ -1,0 +1,17 @@
+name: orders-app-ums
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ums_db
+    ports:
+      - '5438:5432'
+    environment:
+      POSTGRES_USER: ums_db
+      POSTGRES_PASSWORD: '123456'
+      POSTGRES_DB: ums_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
