@@ -97,8 +97,8 @@ public class AuthService {
 
     private LoginResponse buildLoginResponse(AuthUserDTO user) {
         AuthTokensDto tokens = new AuthTokensDto(
-                jwtService.generateAccessToken(user.getEmail()),
-                jwtService.generateRefreshToken(user.getEmail())
+                jwtService.generateAccessToken(user.getId()),
+                jwtService.generateRefreshToken(user.getId())
         );
 
         return LoginResponse.builder()

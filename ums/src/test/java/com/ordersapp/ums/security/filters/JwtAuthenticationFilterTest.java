@@ -3,6 +3,7 @@ package com.ordersapp.ums.security.filters;
 import com.ordersapp.ums.jwt.JwtService;
 import com.ordersapp.ums.jwt.TokenType;
 import com.ordersapp.ums.security.CustomUserDetails;
+import com.ordersapp.ums.user.UserDetailsServiceImpl;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.AfterEach;
@@ -18,7 +19,8 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetailsService;
+
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -31,7 +33,8 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class JwtAuthenticationFilterTest {
 
-    private static final Long USER_ID = 1L;
+    private static final UUID USER_ID = UUID.fromString("0193f4c2-8a1e-7b3c-9d2f-4e5a6b7c8d9e");
+    private static final String SUBJECT = USER_ID.toString();
     private static final String EMAIL = "adel_elsawaf@example.com";
     private static final String TOKEN = "jwt-access-token";
 
@@ -39,7 +42,7 @@ class JwtAuthenticationFilterTest {
     private JwtService jwtService;
 
     @Mock
-    private UserDetailsService userDetailsService;
+    private UserDetailsServiceImpl userDetailsService;
 
     @Mock
     private FilterChain filterChain;
@@ -92,9 +95,9 @@ class JwtAuthenticationFilterTest {
             request.setCookies(new Cookie("accessToken", TOKEN));
             MockHttpServletResponse response = new MockHttpServletResponse();
 
-            when(jwtService.extractUsername(TOKEN)).thenReturn(EMAIL);
-            when(userDetailsService.loadUserByUsername(EMAIL)).thenReturn(principal);
-            when(jwtService.isTokenValid(TOKEN, EMAIL, TokenType.ACCESS)).thenReturn(true);
+            when(jwtService.extractSubject(TOKEN)).thenReturn(SUBJECT);
+            when(userDetailsService.loadUserById(USER_ID)).thenReturn(principal);
+            when(jwtService.isTokenValid(TOKEN, SUBJECT, TokenType.ACCESS)).thenReturn(true);
 
             filter.doFilterInternal(request, response, filterChain);
 
@@ -110,9 +113,9 @@ class JwtAuthenticationFilterTest {
             request.setCookies(new Cookie("accessToken", TOKEN));
             MockHttpServletResponse response = new MockHttpServletResponse();
 
-            when(jwtService.extractUsername(TOKEN)).thenReturn(EMAIL);
-            when(userDetailsService.loadUserByUsername(EMAIL)).thenReturn(principal);
-            when(jwtService.isTokenValid(TOKEN, EMAIL, TokenType.ACCESS)).thenReturn(false);
+            when(jwtService.extractSubject(TOKEN)).thenReturn(SUBJECT);
+            when(userDetailsService.loadUserById(USER_ID)).thenReturn(principal);
+            when(jwtService.isTokenValid(TOKEN, SUBJECT, TokenType.ACCESS)).thenReturn(false);
 
             filter.doFilterInternal(request, response, filterChain);
 
@@ -126,13 +129,13 @@ class JwtAuthenticationFilterTest {
             request.setCookies(new Cookie("accessToken", TOKEN));
             MockHttpServletResponse response = new MockHttpServletResponse();
 
-            when(jwtService.extractUsername(TOKEN)).thenThrow(new RuntimeException("bad token"));
+            when(jwtService.extractSubject(TOKEN)).thenThrow(new RuntimeException("bad token"));
 
             filter.doFilterInternal(request, response, filterChain);
 
             assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
             verify(filterChain).doFilter(request, response);
-            verify(userDetailsService, never()).loadUserByUsername(any());
+            verify(userDetailsService, never()).loadUserById(any());
         }
 
         @Test
@@ -149,9 +152,9 @@ class JwtAuthenticationFilterTest {
             request.setCookies(new Cookie("accessToken", TOKEN));
             MockHttpServletResponse response = new MockHttpServletResponse();
 
-            when(jwtService.extractUsername(TOKEN)).thenReturn(EMAIL);
-            when(userDetailsService.loadUserByUsername(EMAIL)).thenReturn(principal);
-            when(jwtService.isTokenValid(eq(TOKEN), eq(EMAIL), eq(TokenType.ACCESS))).thenReturn(true);
+            when(jwtService.extractSubject(TOKEN)).thenReturn(SUBJECT);
+            when(userDetailsService.loadUserById(USER_ID)).thenReturn(principal);
+            when(jwtService.isTokenValid(eq(TOKEN), eq(SUBJECT), eq(TokenType.ACCESS))).thenReturn(true);
 
             filter.doFilterInternal(request, response, filterChain);
 
@@ -169,9 +172,9 @@ class JwtAuthenticationFilterTest {
             request.setCookies(new Cookie("accessToken", TOKEN));
             MockHttpServletResponse response = new MockHttpServletResponse();
 
-            when(jwtService.extractUsername(TOKEN)).thenReturn(EMAIL);
-            when(userDetailsService.loadUserByUsername(EMAIL)).thenReturn(principal);
-            when(jwtService.isTokenValid(TOKEN, EMAIL, TokenType.ACCESS)).thenReturn(true);
+            when(jwtService.extractSubject(TOKEN)).thenReturn(SUBJECT);
+            when(userDetailsService.loadUserById(USER_ID)).thenReturn(principal);
+            when(jwtService.isTokenValid(TOKEN, SUBJECT, TokenType.ACCESS)).thenReturn(true);
 
             filter.doFilterInternal(request, response, filterChain);
 
@@ -180,17 +183,17 @@ class JwtAuthenticationFilterTest {
         }
 
         @Test
-        void whenUsernameMissingFromToken_continuesWithoutAuthentication() throws Exception {
+        void whenSubjectMissingFromToken_continuesWithoutAuthentication() throws Exception {
             MockHttpServletRequest request = new MockHttpServletRequest();
             request.setCookies(new Cookie("accessToken", TOKEN));
             MockHttpServletResponse response = new MockHttpServletResponse();
 
-            when(jwtService.extractUsername(TOKEN)).thenReturn(null);
+            when(jwtService.extractSubject(TOKEN)).thenReturn(null);
 
             filter.doFilterInternal(request, response, filterChain);
 
             assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
-            verify(userDetailsService, never()).loadUserByUsername(any());
+            verify(userDetailsService, never()).loadUserById(any());
             verify(filterChain).doFilter(request, response);
         }
 

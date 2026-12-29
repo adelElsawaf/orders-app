@@ -14,6 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -23,7 +24,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class UserDetailsServiceImplTest {
 
-    private static final Long USER_ID = 1L;
+    private static final UUID USER_ID = UUID.fromString("0193f4c2-8a1e-7b3c-9d2f-4e5a6b7c8d9e");
     private static final String EMAIL = "adel_elsawaf@example.com";
     private static final String HASHED_SECRET = "hashed-secret";
 
@@ -79,6 +80,30 @@ class UserDetailsServiceImplTest {
             assertThatThrownBy(() -> userDetailsService.loadUserByUsername(EMAIL))
                     .isInstanceOf(UserNotFoundException.class)
                     .hasMessageContaining(EMAIL);
+        }
+    }
+
+    @Nested
+    class LoadUserById {
+
+        @Test
+        void whenUserPresent_returnsCustomUserDetailsWithoutPassword() {
+            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(sampleUser()));
+
+            CustomUserDetails actual = userDetailsService.loadUserById(USER_ID);
+
+            assertThat(actual.getId()).isEqualTo(USER_ID);
+            assertThat(actual.getUsername()).isEqualTo(EMAIL);
+            assertThat(actual.getPassword()).isNull();
+        }
+
+        @Test
+        void whenUserMissing_throwsUserNotFoundException() {
+            when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
+
+            assertThatThrownBy(() -> userDetailsService.loadUserById(USER_ID))
+                    .isInstanceOf(UserNotFoundException.class)
+                    .hasMessageContaining(USER_ID.toString());
         }
     }
 

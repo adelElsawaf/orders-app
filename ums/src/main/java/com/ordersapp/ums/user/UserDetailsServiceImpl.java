@@ -11,6 +11,8 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
+
 @Service
 @RequiredArgsConstructor
 public class UserDetailsServiceImpl implements UserDetailsService {
@@ -34,5 +36,13 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                 user.getEmail(),
                 credentialSecret
         );
+    }
+
+    @Transactional(readOnly = true)
+    public CustomUserDetails loadUserById(UUID id) {
+        UserEntity user = userRepository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException(id));
+
+        return new CustomUserDetails(user.getId(), user.getEmail(), null);
     }
 }

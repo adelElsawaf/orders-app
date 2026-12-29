@@ -36,6 +36,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -50,7 +51,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTest {
 
-    private static final Long USER_ID = 1L;
+    private static final UUID USER_ID = UUID.fromString("0193f4c2-8a1e-7b3c-9d2f-4e5a6b7c8d9e");
     private static final String EMAIL = "adel_elsawaf@example.com";
     private static final String FIRST_NAME = "Adel";
     private static final String LAST_NAME = "Elsawaf";
@@ -319,8 +320,8 @@ class AuthServiceTest {
     }
 
     private void stubTokenGeneration() {
-        when(jwtService.generateAccessToken(EMAIL)).thenReturn(ACCESS_TOKEN);
-        when(jwtService.generateRefreshToken(EMAIL)).thenReturn(REFRESH_TOKEN);
+        when(jwtService.generateAccessToken(USER_ID)).thenReturn(ACCESS_TOKEN);
+        when(jwtService.generateRefreshToken(USER_ID)).thenReturn(REFRESH_TOKEN);
     }
 
     private static LoginResponse expectedLoginResponse(AuthUserDTO authUser) {

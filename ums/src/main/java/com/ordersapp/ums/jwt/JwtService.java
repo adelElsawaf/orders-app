@@ -13,6 +13,7 @@ import java.time.Duration;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Function;
 
 @Service
@@ -21,12 +22,12 @@ public class JwtService {
 
     private final JwtProperties jwtProperties;
 
-    public String generateAccessToken(String username) {
-        return generateToken(username, jwtProperties.accessTokenExpiration(), TokenType.ACCESS);
+    public String generateAccessToken(UUID userId) {
+        return generateToken(userId.toString(), jwtProperties.accessTokenExpiration(), TokenType.ACCESS);
     }
 
-    public String generateRefreshToken(String username) {
-        return generateToken(username, jwtProperties.refreshTokenExpiration(), TokenType.REFRESH);
+    public String generateRefreshToken(UUID userId) {
+        return generateToken(userId.toString(), jwtProperties.refreshTokenExpiration(), TokenType.REFRESH);
     }
 
     public Duration getAccessTokenExpiration() {
@@ -37,21 +38,21 @@ public class JwtService {
         return jwtProperties.refreshTokenExpiration();
     }
 
-    public boolean isTokenValid(String token, String expectedUsername, TokenType expectedType) {
+    public boolean isTokenValid(String token, String expectedSubject, TokenType expectedType) {
         try {
             Claims claims = extractAllClaims(token);
 
-            String actualUsername = claims.getSubject();
+            String actualSubject = claims.getSubject();
             String actualType = (String) claims.get("type");
 
-            return actualUsername.equals(expectedUsername)
+            return actualSubject.equals(expectedSubject)
                     && expectedType.name().equals(actualType);
         } catch (Exception ex) {
             return false;
         }
     }
 
-    public String extractUsername(String token) {
+    public String extractSubject(String token) {
         return extractClaim(token, Claims::getSubject);
     }
 
@@ -59,13 +60,13 @@ public class JwtService {
         return claimsResolver.apply(extractAllClaims(token));
     }
 
-    private String generateToken(String username, Duration expiration, TokenType type) {
+    private String generateToken(String subject, Duration expiration, TokenType type) {
         Map<String, Object> claims = new HashMap<>();
         claims.put("type", type.name());
 
         return Jwts.builder()
                 .setClaims(claims)
-                .setSubject(username)
+                .setSubject(subject)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + expiration.toMillis()))
                 .signWith(getSignInKey(), SignatureAlgorithm.HS256)

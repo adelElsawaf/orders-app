@@ -91,6 +91,18 @@ class UserRepositoryTest {
         }
     }
 
+    @Nested
+    class Save {
+
+        @Test
+        void generatesUuidV7Id() {
+            UserEntity saved = createUser(EMAIL);
+
+            assertThat(saved.getId()).isNotNull();
+            assertThat(saved.getId().version()).isEqualTo(7);
+        }
+    }
+
     private UserEntity createUser(String email) {
         return userRepository.save(UserEntity.builder()
                 .email(email)
