@@ -103,6 +103,9 @@ export class OrderService {
     });
   }
 
+  //no need for outbox table & service , just push the event and have alarams & incdents.
+  // user send 3 msg how to maintain there orders even if msg 1 failed and also process others msgs
+
   private buildOrderItems(
     products: Product[],
     quantities: Map<number, number>,
