@@ -44,6 +44,6 @@ import { ReconcileProcessor } from './queues/processors/reconcile.processor';
     EmailProcessor,
     ReconcileProcessor,
   ],
-  exports: [NotificationJobsService],
+  exports: [NotificationJobsService, BullModule],
 })
 export class NotificationJobsModule {}

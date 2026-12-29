@@ -6,10 +6,14 @@ import {
   EMAILS_QUEUE,
   EMAILS_QUEUE_CONCURRENCY,
 } from '../../constants/emails-queue.constants';
+import { WORKER_METRICS_OPTIONS } from '../../constants/worker-metrics.constants';
 import { NotificationJobData } from '../../interfaces/notification-job-data.interface';
 import { NotificationJobsService } from '../../notification-jobs.service';
 
-@Processor(EMAILS_QUEUE, { concurrency: EMAILS_QUEUE_CONCURRENCY })
+@Processor(EMAILS_QUEUE, {
+  concurrency: EMAILS_QUEUE_CONCURRENCY,
+  metrics: WORKER_METRICS_OPTIONS,
+})
 export class EmailProcessor extends WorkerHost {
   private readonly logger = new Logger(EmailProcessor.name);
 

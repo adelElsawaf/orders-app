@@ -3,6 +3,7 @@ import { randomUUIDv7 } from 'crypto';
 import { DataSource, EntityManager } from 'typeorm';
 
 import { NotificationJob } from './entities/notification-job.entity';
+import { CountRow } from './interfaces/count-row.interface';
 import { CreatePendingJobInput } from './interfaces/create-pending-job-input.interface';
 
 @Injectable()
@@ -45,6 +46,15 @@ export class NotificationJobsRepository {
        LIMIT $2`,
       [staleAfterSeconds, limit],
     );
+  }
+
+  async countStalePending(staleAfterSeconds: number): Promise<number> {
+    const rows = await this.dataSource.query<CountRow[]>(
+      `SELECT count(*) FROM notification_jobs
+       WHERE status = 'pending' AND "createdAt" < now() - make_interval(secs => $1)`,
+      [staleAfterSeconds],
+    );
+    return Number(rows[0].count);
   }
 
   async markQueued(ids: string[]): Promise<void> {

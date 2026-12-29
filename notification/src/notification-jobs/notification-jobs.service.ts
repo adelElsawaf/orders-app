@@ -55,6 +55,10 @@ export class NotificationJobsService {
     await this.enqueueAll(jobs);
   }
 
+  countStalePending(): Promise<number> {
+    return this.jobsRepository.countStalePending(RECONCILE_STALE_AFTER_SECONDS);
+  }
+
   async markFailed(jobId: string): Promise<void> {
     await this.jobsRepository.markFailed(jobId);
   }

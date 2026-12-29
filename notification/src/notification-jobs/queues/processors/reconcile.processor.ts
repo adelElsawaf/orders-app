@@ -2,6 +2,7 @@ import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
 import { OnApplicationBootstrap } from '@nestjs/common';
 import { Queue } from 'bullmq';
 
+import { WORKER_METRICS_OPTIONS } from '../../constants/worker-metrics.constants';
 import {
   RECONCILE_EVERY_MS,
   RECONCILE_QUEUE,
@@ -9,7 +10,7 @@ import {
 } from '../../constants/reconcile-queue.constants';
 import { NotificationJobsService } from '../../notification-jobs.service';
 
-@Processor(RECONCILE_QUEUE)
+@Processor(RECONCILE_QUEUE, { metrics: WORKER_METRICS_OPTIONS })
 export class ReconcileProcessor
   extends WorkerHost
   implements OnApplicationBootstrap
